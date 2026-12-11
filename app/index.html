@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=360, initial-scale=1" />
+    <title>Mobile Viz · 360x640</title>
+    <style>
+      body { margin: 0; background: #eef1f5; font-family: system-ui, sans-serif; }
+      .phone { width: 360px; margin: 12px auto; background: #fff; border: 1px solid #ccd3dc; }
+      section { padding: 8px 10px 14px; border-bottom: 1px solid #e3e7ec; }
+      h2 { font-size: 13px; margin: 6px 0; color: #2d3748; }
+      canvas, svg { display: block; }
+      button { font-size: 12px; margin-bottom: 6px; }
+    </style>
+  </head>
+  <body>
+    <div class="phone">
+      <section>
+        <h2>关系图（拖动平移 · 滚轮缩放 · 适配全图）</h2>
+        <button id="fit" type="button">适配全图</button>
+        <canvas id="graph" width="360" height="300"></canvas>
+      </section>
+      <section>
+        <h2>柱状（60 根 · 铺满 360px · 等缝）</h2>
+        <svg id="bars" width="360" height="120" viewBox="0 0 360 120"></svg>
+      </section>
+      <section>
+        <h2>时间轴（45 天 · 12 刻度 · 双线共轴）</h2>
+        <svg id="timeline" width="360" height="140" viewBox="0 0 360 140"></svg>
+      </section>
+    </div>
+    <script type="module">
+      import {createDataset, layoutGraph, mountGraph, renderBars, renderTimeline} from "./src/index.js";
+
+      const dataset = createDataset();
+      const layout = layoutGraph(dataset.nodes, dataset.links);
+      layout.links = dataset.links;
+      const graph = mountGraph(document.getElementById("graph"), layout);
+      document.getElementById("fit").addEventListener("click", () => {
+        graph.fit();
+        graph.draw();
+      });
+
+      document.getElementById("bars").innerHTML = renderBars(dataset.bars, 360, 110);
+
+      const timeline = renderTimeline(dataset.days, 12, 360, 110);
+      document.getElementById("timeline").innerHTML = `
+        <path d="${timeline.lineA}" fill="none" stroke="#2b6cb0" stroke-width="1.5"/>
+        <path d="${timeline.lineB}" fill="none" stroke="#dd6b20" stroke-width="1.5"/>
+        ${timeline.tickMarks}
+      `;
+    </script>
+  </body>
+</html>

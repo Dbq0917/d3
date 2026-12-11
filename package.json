@@ -83,6 +83,8 @@
   },
   "scripts": {
     "test": "vitest",
+    "test:app": "vitest run --include \"app/test/**/*-test.js\"",
+    "build:app": "rollup -c app/rollup.config.js",
     "lint": "eslint",
     "prepublishOnly": "rm -rf dist && rollup -c",
     "docs:dev": "vitepress dev docs",
